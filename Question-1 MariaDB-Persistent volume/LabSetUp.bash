@@ -33,6 +33,7 @@ metadata:
 spec:
   accessModes:
     - ReadWriteOnce
+  storageClassName: standard # Use default storage class so PVC without storageClassName binds 
   resources:
     requests:
       storage: 250Mi
@@ -90,27 +91,33 @@ cat <<'EOF' > ~/mariadb-deploy.yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: mariadb
+  name: maria-deployment
   namespace: mariadb
+  labels:
+    app: maria-deployment
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: mariadb
+      app: maria-deployment
   template:
     metadata:
       labels:
-        app: mariadb
+        app: maria-deployment
     spec:
       containers:
       - name: mariadb
-        image: mariadb:10.6
-        env:
-        - name: MYSQL_ROOT_PASSWORD
-          value: rootpass
+        image: mariadb:10.5
+        env:                # This block is needed to to run the database. Without it, the pod will fail to create.
+        - name: MARIADB_ROOT_PASSWORD
+          value: "Top_Secret*Password!"   # <-- In a production environment, use a Secret here!
         volumeMounts:
         - name: mariadb-storage
           mountPath: /var/lib/mysql
+      tolerations:    # <-- Tolerations belong to the POD | Only needed if you don't have worker nodes joined to the contorl-pane. Note: In a prod env, this should go to the worker nodes
+      - key: "node-role.kubernetes.io/control-plane"
+        operator: "Exists"
+        effect: "NoSchedule"
       volumes:
       - name: mariadb-storage
         persistentVolumeClaim:

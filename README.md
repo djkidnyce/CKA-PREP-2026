@@ -24,8 +24,11 @@ More questions can be added by copying the template folder and dropping in the t
 ## Quick Setup Aliases
 
 ```bash
-git clone https://github.com/BradleyDavel/CKA-PREP-2026.git
+git clone https://github.com/djkidnyce/CKA-PREP-2026.git
 
+alias k='kubectl'
+alias kd='kubectl describe'
+alias kp='kubectl get pods'
 alias q1='cd ~/CKA-PREP-2026 && bash scripts/run-question.sh "Question-1 MariaDB-Persistent volume"'
 alias q2='cd ~/CKA-PREP-2026 && bash scripts/run-question.sh "Question-2 ArgoCD"'
 alias q3='cd ~/CKA-PREP-2026 && bash scripts/run-question.sh "Question-3 Sidecar"'
