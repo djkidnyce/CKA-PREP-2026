@@ -11,3 +11,13 @@
 # After making the changes scale the deployment back to 3 replicas
 
 #Video link - https://youtu.be/ZqGDdETii8c
+
+# Reference: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#example-1
+# Expected formatting under the container spec:
+# resources:
+#   limits:
+#     cpu: 400m
+#     memory: 700Mi
+#   requests:
+#     cpu: 300m
+#     memory: 600Mi
