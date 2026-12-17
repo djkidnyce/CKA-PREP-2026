@@ -1,13 +1,27 @@
-# Question
-# You have an existing web application deployed in a Kubernetes cluster using an Ingress resource named web.
-# You must migrate the existing Ingress configuration to the new Kubernetes Gateway API, maintaining the
-# existing HTTPS access configuration
+#!/bin/bash
 
-# Tasks
-# 1. Create a Gateway Resource named web-gateway with hostname gateway.web.k8s.local that maintains the
-# exisiting TLS and listener configuration from the existing Ingress resource named web
-# 2. Create a HTTPRoute resource named web-route with hostname gateway.web.k8s.local that maintains the
-# existing routing rules from the current Ingress resource named web.
-# Note: A GatewayClass named nginx-class is already installed in the cluster
+# Question 11: Migrate Ingress to Kubernetes Gateway API
 
-#Video link - https://youtu.be/G9zispvOCHE
+# Context:
+#   An existing web application is exposed via an Ingress resource named 'web' (inspect its namespace,
+#   TLS secret, and backend service details before migrating). A GatewayClass named 'nginx-class' is
+#   already installed in the cluster.
+#
+#   You are tasked with migrating the traffic routing and HTTPS configuration from the 'web' Ingress
+#   to the Kubernetes Gateway API.
+
+# Task:
+#   1. Create a Gateway resource named 'web-gateway' (in the same namespace as the 'web' Ingress):
+#      - Use the existing GatewayClass 'nginx-class'.
+#      - Configure an HTTPS listener on port 443 for hostname 'gateway.web.k8s.local'.
+#      - Reference the same TLS Secret used by the existing 'web' Ingress so HTTPS access is preserved.
+#
+#   2. Create an HTTPRoute resource named 'web-route' (in the same namespace as 'web-gateway'):
+#      - Attach the route to 'web-gateway' via 'parentRefs'.
+#      - Set the hostname to 'gateway.web.k8s.local'.
+#      - Replicate the path routing rules and backend Service/port targets defined in the 'web' Ingress.
+#
+# Note:
+#   Do not delete the existing 'web' Ingress unless instructed otherwise.
+
+# Video link - https://youtu.be/G9zispvOCHE

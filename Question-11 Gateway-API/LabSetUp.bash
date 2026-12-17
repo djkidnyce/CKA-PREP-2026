@@ -51,7 +51,7 @@ openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
   -keyout tls.key -out tls.crt \
   -subj "/CN=gateway.web.k8s.local/O=web" >/dev/null 2>&1
 
-kubectl create secret tls web-tls --cert=tls.crt --key=tls.key >/dev/null
+kubectl create secret tls web-tls --cert=tls.crt --key=tls.key >/dev/null --dry-run=client -o yaml | kubectl apply -f -
 rm -f tls.crt tls.key
 
 # 5. Create an existing Ingress resource (to migrate from)
