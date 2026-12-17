@@ -24,8 +24,8 @@ CONTROLLER_NODE=$(kubectl -n ingress-nginx get pod -l app.kubernetes.io/componen
 NODE_IP=$(kubectl get node "$CONTROLLER_NODE" -o jsonpath='{.status.addresses[?(@.type=="InternalIP")].address}')
 
 echo "Updating /etc/hosts so example.org points to $NODE_IP ..."
-sed -i '/[[:space:]]example\.org$/d' /etc/hosts
-echo "$NODE_IP example.org" >> /etc/hosts
+sudo sed -i '/[[:space:]]example\.org$/d' /etc/hosts
+echo "$NODE_IP example.org" | sudo tee -a /etc/hosts > /dev/null
 
 echo "Creating namespace: echo-sound"
 kubectl create ns echo-sound || true
