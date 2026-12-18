@@ -1,12 +1,14 @@
 #!/bin/bash
 set -e
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 echo "🔹 Creating namespaces..."
 kubectl create namespace frontend --dry-run=client -o yaml | kubectl apply -f -
 kubectl create namespace backend --dry-run=client -o yaml | kubectl apply -f -
 
 echo "🔹 Deploying backend app..."
-kubectl apply -n backend -f - <<EOF
+kubectl apply -n backend -f - <<YAML
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -27,13 +29,15 @@ spec:
         image: nginx
         ports:
         - containerPort: 80
-EOF
+YAML
 
 echo "🔹 Exposing backend as ClusterIP service..."
-kubectl expose deployment backend-deployment -n backend --port=80 --target-port=80 --name=backend-service
+kubectl expose deployment backend-deployment -n backend \
+  --port=80 --target-port=80 --name=backend-service \
+  --dry-run=client -o yaml | kubectl apply -f -
 
 echo "🔹 Deploying frontend app..."
-kubectl apply -n frontend -f - <<EOF
+kubectl apply -n frontend -f - <<YAML
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -53,13 +57,12 @@ spec:
       - name: frontend
         image: curlimages/curl
         command: ["sleep", "3600"]
-EOF
+YAML
 
-echo "🔹 Creating NetworkPolicy files..."
-mkdir -p /root/network-policies
-cd /root/network-policies
+POLICY_DIR="$SCRIPT_DIR"
+echo "🔹 Creating NetworkPolicy files in ${POLICY_DIR}..."
 
-cat <<EOF > network-policy-1.yaml
+cat <<YAML > "${POLICY_DIR}/network-policy-1.yaml"
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -71,9 +74,9 @@ spec:
   - {}
   policyTypes:
   - Ingress
-EOF
+YAML
 
-cat <<EOF > network-policy-2.yaml
+cat <<YAML > "${POLICY_DIR}/network-policy-2.yaml"
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -95,9 +98,9 @@ spec:
       port: 80
   policyTypes:
   - Ingress
-EOF
+YAML
 
-cat <<EOF > network-policy-3.yaml
+cat <<YAML > "${POLICY_DIR}/network-policy-3.yaml"
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -120,7 +123,6 @@ spec:
       port: 80
   policyTypes:
   - Ingress
-EOF
+YAML
 
-cd /
-echo "✅ Lab setup complete. Three network policy files created in /root/network-policies."
+echo "✅ Lab setup complete. Three network policy files created in ${POLICY_DIR}."
