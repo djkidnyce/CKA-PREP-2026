@@ -1,14 +1,29 @@
-# Question Ingress
+#!/bin/bash
 
-# Task
-# 1. Expose the existing deployment with a service called echo-service
-# using Service Port 8080 type=NodePort
-# 2. Create a new ingress resource named echo in the echo-sound namespace for http://example.org/echo
-# 3. The availability of the Service echo-service can be checked using the following command
-curl NODEIP:NODEPORT/echo
+# Question 12: Ingress
 
-# In the exam it may give you a command like curl -o /dev/null -s -w "%{http_code}\n" http://example.org/echo
-# This requires an ingress controller, to get this to work ensure your /etc/hosts file has an entry for your NodeIP
-# pointing to example.org
+# Context:
+#   An existing application Deployment named 'echo' is running in the 'echo-sound' namespace.
+#   An NGINX Ingress Controller with IngressClass 'nginx' is already installed in the cluster.
+
+# Task:
+#   1. Expose the 'echo' Deployment using a Service named 'echo-service' in the 'echo-sound'
+#      namespace:
+#      - Type: NodePort
+#      - Port: 8080
+#
+#   2. Create a new Ingress resource named 'echo' in the 'echo-sound' namespace:
+#      - Use IngressClass 'nginx'.
+#      - Configure a rule for host 'example.org' and path '/echo' (pathType: Prefix).
+#      - Route traffic to backend Service 'echo-service' on port 8080.
+#
+#   3. Verify availability:
+#      - Confirm the NodePort Service responds with HTTP 200:
+#        curl -o /dev/null -s -w "%{http_code}\n" http://<NODE_IP>:<NODE_PORT>/echo
+#      - Confirm the Ingress responds with HTTP 200:
+#        curl -o /dev/null -s -w "%{http_code}\n" http://example.org/echo
+#
+# Note:
+#   Ensure /etc/hosts maps your node's IP address to 'example.org' if testing the Ingress hostname locally.
 
 # Video Link - https://youtu.be/sy9zABvDedQ

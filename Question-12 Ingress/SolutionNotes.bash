@@ -3,23 +3,23 @@
 # Question 12: Ingress Solution Notes
 #
 # Resources needed:
+# https://kubernetes.io/docs/reference/kubectl/generated/kubectl_expose/
 # https://kubernetes.io/docs/concepts/services-networking/ingress/
+
 
 # Step 1: Inspect the existing namespace, deployment, and ingress class
 kubectl get all -n echo-sound
 kubectl get ingressclass
 
 # Step 2: Expose Deployment 'echo' as NodePort Service 'echo-service' on port 8080
-kubectl -n echo-sound expose deployment echo \
-  --name=echo-service \
-  --port=8080 \
-  --target-port=8080 \
-  --type=NodePort
+# https://kubernetes.io/docs/reference/kubectl/generated/kubectl_expose/
+kubectl expose deployment echo -n echo-sound --port=8080 --name=echo-service --type=NodePort
 
 # Verify Service and grab the assigned NodePort
 kubectl -n echo-sound get svc echo-service
 
 # Step 3: Create Ingress 'echo' in namespace 'echo-sound' for http://example.org/echo
+# https://kubernetes.io/docs/concepts/services-networking/ingress/#the-ingress-resource
 cat << 'YAML' > echo-ingress.yaml
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -43,9 +43,7 @@ YAML
 kubectl apply -f echo-ingress.yaml
 
 # Alternative one-liner (imperative):
-# kubectl -n echo-sound create ingress echo \
-#   --class=nginx \
-#   --rule="example.org/echo=echo-service:8080"
+kubectl create ingress echo -n echo-sound --class=nginx --rule="example.org/echo=echo-service:8080"
 
 # Step 4: Ensure /etc/hosts points example.org to the ingress controller node IP
 NODE_IP=$(kubectl get pod -n ingress-nginx -l app.kubernetes.io/component=controller -o jsonpath='{.items[0].status.hostIP}')
