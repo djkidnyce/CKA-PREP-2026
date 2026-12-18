@@ -1,10 +1,19 @@
-# Question Storage Class
+#!/bin/bash
 
-# Tasks
-# 1. Create a new StorageClass named local-storage with the provisioner rancher.io/local-path. Set
-# the VolumeBindingMode to WaitForFirstCustomer. Do not make the SC default
-# 2. Patch the StorageClass to make it the default StorageClass
-# 3. Ensure local-storage is the only default class
-# Do not modify any existing Deployments or PersistentVolumeClaims
+# Question 14: StorageClass
 
-# Video link - https://youtu.be/di7X7OHn2fc
+# Task:
+#   1. Create a new StorageClass named 'local-storage':
+#      - Provisioner: rancher.io/local-path
+#      - volumeBindingMode: WaitForFirstConsumer
+#      - Do NOT set it as the default StorageClass upon initial creation.
+#
+#   2. Patch 'local-storage' to mark it as the default StorageClass.
+#
+#   3. Ensure 'local-storage' is the ONLY default StorageClass in the cluster.
+#      (If another StorageClass is currently marked default, remove its default annotation.)
+#
+# Constraints:
+#   - Do not modify any existing Deployments or PersistentVolumeClaims.
+
+# Video Link - https://youtu.be/di7X7OHn2fc
